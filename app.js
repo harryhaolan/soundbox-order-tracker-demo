@@ -6,7 +6,7 @@ const t=k=>(window.T[lang]||window.T.zh)[k]||k;
 const stageLabel=s=>{const x=STAGES.find(a=>a[0]===s);return x?(lang=="zh"?x[1]:x[2]):s};
 const dfmt=d=>d?String(d).slice(0,10):"—";
 const tz=(zh,en)=>lang=="zh"?(zh||en||""):(en||zh||"");
-function setLang(l){lang=l;localStorage.setItem("lang",l);render()}
+function setLang(l){if(me&&me.role==="customer")l="en";lang=l;localStorage.setItem("lang",l);render()}
 function langBtn(){return `<button id="lg">${t("lang")}</button>`}
 function msg(m,ok){const e=$("#msg");if(e)e.innerHTML=m?`<div class="msg ${ok?"o":"e"}">${esc(m)}</div>`:""}
 function fail(e){msg(t("err")+(e&&e.message||e))}
@@ -38,7 +38,7 @@ function showSetPw(){ if(!lang)lang="en";
 async function load(){
   const {data:{user}}=await sb.auth.getUser(); if(!user)return showLogin();
   const {data:p,error}=await sb.from("profiles").select("*").eq("id",user.id).single(); if(error)return root.innerHTML=`<div class="card">${esc(error.message)}</div>`;
-  me=p; if(!localStorage.getItem("lang")) lang=(me.role==="customer")?"en":"zh"; if(!lang)lang="en";
+  me=p; if(me.role==="customer")lang="en"; else if(!localStorage.getItem("lang")) lang="zh"; if(!lang)lang="en";
   if(me.role==="customer"){ if(me.customer_id){const {data:c}=await sb.from("customers").select("*").eq("id",me.customer_id).single();cust=c} }
   render();
 }
@@ -232,7 +232,7 @@ const PUB=["Processing","In production","Ready","Shipped","Delivered"];
 const pubIx=st=>({"Awaiting payment":0,"Payment confirmed":0,"Order placed with factory":0,"On hold":0,"In production":1,"Ready for pickup/shipment":2,"Shipped":3,"Delivered":4,"After-sales in progress":4})[st]??0;
 const pubLbl=k=>t("p"+k);
 function bar(ix,dark){return `<div class="bar">${PUB.map((x,k)=>`<i class="${k<ix?"d":k===ix?"c":""}"></i>`).join("")}</div><div class="barl">${PUB.map((x,k)=>`<span class="${k===ix?"c":""}">${pubLbl(k)}</span>`).join("")}</div>`}
-function header(tabs){ if(me.role==="customer"||me.role==="pending")return `<header class="ios"><b>Soundbox</b><span class="sp"></span><button id="lg">${t("lang")}</button><button id="lo">${t("logout")}</button></header>`;
+function header(tabs){ if(me.role==="customer"||me.role==="pending")return `<header class="ios"><b>Soundbox</b><span class="sp"></span><button id="lo">${t("logout")}</button></header>`;
   return `<header class="ios"><b>Soundbox</b><span class="sp"></span><button id="mm">⋯</button></header><div id="menu" class="menu" hidden>${tabs||""}<button id="lg">${t("lang")}</button><button id="lo">${t("logout")}</button></div>`}
 function bind(){const l=$("#lg");if(l)l.onclick=()=>setLang(lang=="zh"?"en":"zh");const o=$("#lo");if(o)o.onclick=async()=>{await sb.auth.signOut();me=null;showLogin()};
   const mm=$("#mm");if(mm)mm.onclick=()=>{const m=$("#menu");m.hidden=!m.hidden};
