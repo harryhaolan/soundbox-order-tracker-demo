@@ -29,6 +29,13 @@ window.T = {
   n_order:"付款已确认：今天就向工厂下单", n_order_late:"付款已确认超过 1 天还没下工厂单！", n_commit:"向工厂要交货日期", n_commit_late:"下单超过 2 天工厂还没回交期，催工厂！",
   n_setmode:"选择交货方式并填工厂完成日、提货/到货日", n_prod:"等工厂完成", n_prod_late:"已过工厂交期，问工厂进度", n_ready_pick:"通知客户提货日期，确认 CI/PL 已发", n_ready_ship:"安排发货，并把单号给客户", n_ship_trk:"已发货但缺 tracking number，补上并通知客户",
   n_transit:"在途，等送达", n_transit_late:"已过预计送达日，查物流", n_after:"售后跟进中", n_set_stage:"已满足条件，请把阶段更新到下一步",
+  esc_center:"催办中心", esc_title:"需要处理的订单（按卡住天数）", esc_leaders:"🔴 需要领导处理", esc_owners:"🟡 催负责人", esc_snoozed:"已知晓（暂不提示）", esc_none:"✅ 今天没有卡住的订单",
+  stuck:"已卡", days_unit:"天", rule_note:"原因", open_order:"打开订单", instruct:"批示", instruct_prompt:"请输入给负责人的批示（会记入订单的内部时间线，并设为“下一步”）：", instructed:"已记录批示",
+  snooze:"已知晓，明天再提示", snoozed_ok:"已设为明天再提示", settings:"通知设置", set_hook:"飞书群机器人 webhook 地址", set_rk:"邮件服务 Resend API key", set_from:"发件邮箱（需在 Resend 验证域名）", set_url:"系统网址（写进邮件里）",
+  set_cust:"每天给客户发邮件", on:"开", off:"关", sla:"催办规则（天数）", remind_days:"催办天数", escalate_days:"升级给领导天数", test_int:"立即发送测试：领导+同事", test_cust:"立即发送测试：客户", test_sent:"已触发发送，请查收邮件/飞书",
+  settings_hint:"每天自动发三类通知：领导（汇总+升级）、同事（各自负责的订单）、客户（自己订单的进度，英文，无价格）。",
+  a_paid:"✅ 已收到水单 + 财务确认到账", a_ordered:"✅ 已向工厂下单", a_commit:"✅ 工厂已回复交期，进入生产", a_prod_done:"✅ 生产完成", a_picked:"✅ 已提货", a_shipped:"✅ 已发货", a_delivered:"✅ 已送达",
+  a_today:"点击后系统自动记录今天的日期", a_next:"现在只需要做这一步", a_more:"更多选项（补日期、改交期、写说明）", a_arrive:"预计到货日", a_none:"这个订单没有要做的步骤，需要时用“更多选项”",
   step_chip:"当前"
  },
  en: {
@@ -60,6 +67,13 @@ window.T = {
   n_order:"Payment confirmed: place the factory order today", n_order_late:"Payment confirmed 1+ day ago and still no factory order!", n_commit:"Get the delivery date from the factory", n_commit_late:"Ordered 2+ days ago and no delivery date from the factory — chase!",
   n_setmode:"Select delivery mode and enter factory ready date and pickup/arrival date", n_prod:"Waiting for the factory to finish", n_prod_late:"Factory date has passed — ask the factory for status", n_ready_pick:"Tell the customer the pickup date; confirm CI/PL sent", n_ready_ship:"Arrange shipment and give the tracking number to the customer", n_ship_trk:"Shipped but no tracking number — add it and notify the customer",
   n_transit:"In transit, waiting for delivery", n_transit_late:"Past est. delivery date — check logistics", n_after:"After-sales in progress", n_set_stage:"Conditions met — move the stage to the next step",
+  esc_center:"Escalations", esc_title:"Orders that need attention (by days stuck)", esc_leaders:"🔴 Needs leadership", esc_owners:"🟡 Reminders for owners", esc_snoozed:"Acknowledged (snoozed)", esc_none:"✅ No stuck orders today",
+  stuck:"Stuck", days_unit:"days", rule_note:"Reason", open_order:"Open order", instruct:"Instruct", instruct_prompt:"Enter your instruction for the owner (recorded in the internal timeline and set as the next step):", instructed:"Instruction recorded",
+  snooze:"Acknowledged — remind me tomorrow", snoozed_ok:"Snoozed until tomorrow", settings:"Notifications", set_hook:"Feishu group bot webhook URL", set_rk:"Email service Resend API key", set_from:"Sender email (domain must be verified in Resend)", set_url:"System URL (shown in emails)",
+  set_cust:"Send daily email to customers", on:"On", off:"Off", sla:"Escalation rules (days)", remind_days:"Remind after (days)", escalate_days:"Escalate to leaders after (days)", test_int:"Send test now: leaders + staff", test_cust:"Send test now: customers", test_sent:"Triggered. Check your email / Feishu.",
+  settings_hint:"Three daily notifications: leaders (summary + escalations), staff (their own orders), customers (their orders' progress, English, no prices).",
+  a_paid:"✅ Slip received + finance confirmed", a_ordered:"✅ Ordered from factory", a_commit:"✅ Factory confirmed the date — start production", a_prod_done:"✅ Production completed", a_picked:"✅ Picked up", a_shipped:"✅ Shipped", a_delivered:"✅ Delivered",
+  a_today:"Today's date is recorded automatically", a_next:"Only this step is needed now", a_more:"More options (backfill dates, change dates, add notes)", a_arrive:"Est. arrival date", a_none:"No step needed. Use More options if required.",
   step_chip:"Current"
  }
 };

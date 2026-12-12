@@ -103,6 +103,29 @@ async function overview(){ let os; try{os=await fetchOrders()}catch(e){return fa
 function stageOpts(cur){return STAGES.map(s=>`<option value="${s[0]}" ${s[0]===cur?"selected":""}>${esc(lang=="zh"?s[1]:s[2])}</option>`).join("")}
 const modeOpts=cur=>`<option value="">—</option>`+MODES.map(m=>`<option value="${m[0]}" ${m[0]===cur?"selected":""}>${esc(lang=="zh"?m[1]:m[2])}</option>`).join("");
 const etaLbl=m=>(ETA_LABEL[m||"none"]||ETA_LABEL.none)[lang];
+
+const TODAY=()=>new Date().toISOString().slice(0,10);
+function actionPanel(o,i){ const T=TODAY(), st=o.stage; let h="", fields="";
+  const btn=(k)=>`<button class="btn p" id="act_go">${t(k)}</button>`;
+  if(st==="Awaiting payment")h=btn("a_paid");
+  else if(st==="Payment confirmed")h=btn("a_ordered");
+  else if(st==="Order placed with factory"){h=`<div class="grid"><div><label>${t("mode")}</label><select id="a_mode">${modeOpts(o.delivery_mode)}</select></div><div><label>${t("factory_ready")}</label><input type="date" id="a_fr" value="${o.eta_complete||""}"></div><div id="a_arr_w" style="display:none"><label>${t("a_arrive")}</label><input type="date" id="a_arr" value="${o.eta_delivery||""}"></div></div><p>${btn("a_commit")}</p>`}
+  else if(st==="In production")h=btn("a_prod_done");
+  else if(st==="Ready for pickup/shipment"){h=o.delivery_mode==="china_pickup"?btn("a_picked"):`<div class="grid"><div><label>${t("carrier")}</label><input id="a_car" value="${esc(o.carrier||"DHL")}"></div><div><label>${t("tracking")}</label><input id="a_trk"></div></div><p>${btn("a_shipped")}</p>`}
+  else if(st==="Shipped")h=btn("a_delivered");
+  else return `<div class="muted">${t("a_none")}</div>`;
+  return `<div class="card" style="border:2px solid #1976d2"><h3>${t("a_next")}</h3><p class="muted">${t("a_today")}</p>${h}
+   <div class="grid"><div><label>${t("blocked")}</label><input id="a_bl" value="${esc(i.blocked_by||"")}"></div><div><label>${t("note_en")}</label><input id="a_ne"></div></div></div>`}
+function bindAction(o,id){ const go=$("#act_go"); if(!go)return; const T=TODAY(), st=o.stage;
+  const m=$("#a_mode"); if(m){const sync=()=>{$("#a_arr_w").style.display=(m.value&&m.value!=="china_pickup")?"":"none"};m.onchange=sync;sync()}
+  go.onclick=async()=>{ let p={event_date:T,blocked_by:$("#a_bl").value.trim(),note_en:$("#a_ne").value.trim()};
+   if(st==="Awaiting payment")Object.assign(p,{stage:"Payment confirmed",slip_received_at:T,finance_confirmed_at:T});
+   else if(st==="Payment confirmed")Object.assign(p,{stage:"Order placed with factory",factory_ordered_at:T});
+   else if(st==="Order placed with factory"){const mode=$("#a_mode").value,fr=$("#a_fr").value;const arr=mode==="china_pickup"?fr:$("#a_arr").value;Object.assign(p,{stage:"In production",factory_committed_at:T,delivery_mode:mode,eta_complete:fr,eta_delivery:arr})}
+   else if(st==="In production")p.stage="Ready for pickup/shipment";
+   else if(st==="Ready for pickup/shipment")Object.assign(p,{stage:"Shipped",ship_date:T},o.delivery_mode==="china_pickup"?{}:{carrier:$("#a_car").value.trim(),tracking:$("#a_trk").value.trim()});
+   else if(st==="Shipped")Object.assign(p,{stage:"Delivered",delivered_date:T});
+   const {error}=await sb.rpc("post_update",{p_order:id,p}); if(error)return fail(error); detail(id); msg(t("saved"),1)}}
 async function detail(id){ let o; try{const r=await sb.from("orders").select("*, customers(name), order_internal(*)").eq("id",id).single();if(r.error)throw r.error;o=r.data}catch(e){return fail(e)}
   const i=o.order_internal||{}; const [{data:ev},{data:ie}]=await Promise.all([sb.from("order_events").select("*").eq("order_id",id),sb.from("internal_events").select("*").eq("order_id",id)]);
   const all=[...(ev||[]).map(e=>({d:e.event_date,x:tz(e.text_zh,e.text_en),s:e.status,int:0})),...(ie||[]).map(e=>({d:e.event_date,x:e.text,s:"done",int:1}))].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
@@ -114,7 +137,8 @@ async function detail(id){ let o; try{const r=await sb.from("orders").select("*,
    <div class="msg ${ns.f==="r"?"e":"o"}"><span class="h ${ns.f}"></span> <b>${t("need")}：</b>${esc(t(ns.k))}</div>
    <h3>${t("loop")}</h3><div class="row">${steps.map(x=>`<span class="pill" style="${x[1]?"background:#e8f5e9;color:#1b5e20":"background:#fde7e7;color:#b71c1c"}">${x[1]?"✓":"✗"} ${t(x[0])}${x[1]&&x[1]!=="✓"?" · "+esc(dfmt(x[1])):""}</span>`).join("")}</div>
    <h3>${t("timeline")}</h3><div class="ln">${all.map(e=>`<div class="ev ${e.s}${e.int?" int":""}"><div class="d">${dfmt(e.d)}${e.int?`<span class="badge">${t("internal_only")}</span>`:""}</div><div>${esc(e.x)}</div></div>`).join("")||t("nofound")}</div></div>
-  <div class="card"><h3>${t("update")}</h3><p class="muted">${t("loop_hint")}<br>${t("update_hint")}</p>
+  ${actionPanel(o,i)}
+  <details class="card"><summary><b>${t("a_more")}</b></summary><h3>${t("update")}</h3><p class="muted">${t("loop_hint")}<br>${t("update_hint")}</p>
    <div class="grid"><div><label>${t("stage")}</label><select id="u_stage">${stageOpts(o.stage)}</select></div><div><label>${t("event_date")}</label><input type="date" id="u_event" value="${new Date().toISOString().slice(0,10)}"></div></div>
    <h4>${t("step_pi")} / ${t("step_slip")} / ${t("step_fin")}</h4><div class="grid">${D("pi_sent",i.pi_sent_date)}${D("slip_at",i.slip_received_at)}${D("fin_at",i.finance_confirmed_at)}</div>
    <h4>${t("step_fo")} / ${t("step_fc")}</h4><div class="grid">${D("fo_at",i.factory_ordered_at)}${D("fc_at",i.factory_committed_at)}
@@ -123,7 +147,8 @@ async function detail(id){ let o; try{const r=await sb.from("orders").select("*,
    <h4>${t("step_ship")} / ${t("step_done")}</h4><div class="grid">${D("ship_date",o.ship_date)}<div><label>${t("carrier")}</label><input id="u_carrier" value="${esc(o.carrier||"")}"></div><div><label>${t("tracking")}</label><input id="u_tr" value="${esc(o.tracking_no||"")}"></div>${D("delivered_date",o.delivered_date)}</div>
    <h4>${t("internal_only")}</h4><div class="grid"><div><label>${t("blocked")}</label><input id="u_bl" value="${esc(i.blocked_by||"")}"></div><div><label>${t("next")}</label><input id="u_na" value="${esc(i.next_action||"")}"></div><div><label>${t("next_date")}</label><input type="date" id="u_nd" value="${i.next_date||""}"></div></div>
    <label>${t("note_en")}</label><textarea id="u_ne"></textarea><label>${t("note_zh")}</label><textarea id="u_nz"></textarea><label>${t("note_int")}</label><textarea id="u_ni"></textarea>
-   <p><button class="btn p" id="pub">${t("publish")}</button></p></div>`;
+   <p><button class="btn p" id="pub">${t("publish")}</button></p></details>`;
+  bindAction(o,id);
   $("#bk").onclick=()=>{sel=null;render()};
   $("#pub").onclick=async()=>{const g=k=>$("#"+k).value.trim();
    const p={stage:g("u_stage"),event_date:g("u_event"),pi_sent_date:g("u_pi_sent"),slip_received_at:g("u_slip_at"),finance_confirmed_at:g("u_fin_at"),factory_ordered_at:g("u_fo_at"),factory_committed_at:g("u_fc_at"),

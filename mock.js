@@ -19,5 +19,18 @@ function q(table){let rows=({orders:O,customers:C,profiles:[profile],order_event
 const STUCK=[{order_id:"o2",po_no:"PO-A102",contract_no:"2026DEMO002A",customer:"Demo Customer Inc.",stage:"Payment confirmed",owner:"Harry",blocked_by:"Factory",days_stage:27,days_blocked:4,days:27,level:"escalate",note_zh:"付款已确认，必须下工厂单",note_en:"Payment confirmed — place the factory order",snoozed_until:null},
  {order_id:"o3",po_no:"PO-A103",contract_no:"2026DEMO003A",customer:"Demo Customer Inc.",stage:"Ready for pickup/shipment",owner:"Liz",blocked_by:null,days_stage:3,days_blocked:null,days:3,level:"remind",note_zh:"生产完成后迟迟没有发货/提货",note_en:"Ready but not picked up",snoozed_until:null}];
 window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{}}}),getUser:async()=>({data:{user:{id:"u1"}}}),signOut:async()=>{}},from:q,
- rpc:async(n)=>n==="stuck_orders"?{data:STUCK,error:null}:{error:{message:"演示版：不会真的保存 / Demo only — nothing is saved"}}})};
+ rpc:async(n,a)=>{
+  if(n==="stuck_orders")return {data:STUCK,error:null};
+  if(n==="post_update"){const p=a.p,o=O.find(x=>x.id===a.p_order),i=o.order_internal;
+   for(const k of ["stage","delivery_mode","eta_complete","eta_delivery","ship_date","carrier","delivered_date"])if(p[k])o[k]=p[k];
+   if(p.tracking)o.tracking_no=p.tracking; if(p.note_en)o.customer_note_en=p.note_en;
+   for(const k of ["pi_sent_date","slip_received_at","finance_confirmed_at","factory_ordered_at","factory_committed_at"])if(p[k])i[k]=p[k];
+   if("blocked_by" in p)i.blocked_by=p.blocked_by||null;
+   o.updated_at=new Date().toISOString();
+   const bad=(o.stage==="In production"&&(!o.delivery_mode||!o.eta_complete||!o.eta_delivery))?"闸门/Gate ③: 请选交货方式并填工厂完成日 / select delivery mode and factory ready date":(o.stage==="Shipped"&&o.delivery_mode!=="china_pickup"&&!o.tracking_no)?"闸门/Gate ④: 快递需要 tracking number / courier needs a tracking number":null;
+   if(bad){return {error:{message:bad}}}
+   EV.push({order_id:o.id,event_date:p.event_date,text_en:p.note_en||o.stage,text_zh:p.note_en||o.stage,status:"done"});
+   const s=STUCK.findIndex(x=>x.order_id===o.id); if(s>=0)STUCK.splice(s,1);
+   return {error:null}}
+  return {error:{message:"演示版：不会真的保存 / Demo only — nothing is saved"}}}})};
 window.APP_CONFIG={SUPABASE_URL:"http://demo",SUPABASE_ANON_KEY:"demo"};
