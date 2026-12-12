@@ -50,3 +50,9 @@ details summary{cursor:pointer;color:#007aff;margin-top:14px}.ue{padding:8px 0;b
 input,select,textarea{border:0;background:#f2f2f7;border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;width:100%}
 label{color:#8e8e93;font-size:13px;display:block;margin:10px 0 4px}
 .card[style*="solid"]{border:0!important;box-shadow:0 0 0 2px #007aff inset}
+
+.gt{color:#8e8e93;font-size:13px;text-transform:uppercase;margin:18px 16px 6px}
+.grp{background:#fff;border-radius:16px;overflow:hidden;margin-bottom:8px}
+.fr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px;border-bottom:.5px solid #e5e5ea;min-height:46px}.fr:last-child{border:0}
+.fr label{margin:0;color:#1c1c1e;font-size:16px;white-space:nowrap}
+.fr input,.fr select{width:58%;text-align:right;background:transparent;padding:8px 0;color:#007aff}
