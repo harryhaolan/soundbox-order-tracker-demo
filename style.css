@@ -22,3 +22,31 @@ tr.c{cursor:pointer}tr.c:hover td{background:#f7faff}
 .msg{padding:8px 12px;border-radius:6px;margin:8px 0}.msg.e{background:#fde7e7;color:#b71c1c}.msg.o{background:#e8f5e9;color:#1b5e20}
 .muted{color:#777;font-size:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ocard h3{margin:0 0 2px;font-size:16px}.eta{display:flex;gap:24px;margin:8px 0;flex-wrap:wrap}.eta b{display:block;font-size:15px}
+
+/* ===== iOS style ===== */
+body{background:#f2f2f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;color:#1c1c1e;font-size:16px}
+header.ios{position:sticky;top:0;z-index:5;background:rgba(242,242,247,.85);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);color:#1c1c1e;padding:12px 20px;border-bottom:.5px solid #d1d1d6}
+header.ios b{font-size:17px;letter-spacing:-.2px}.sp{flex:1}
+header.ios button{background:transparent;color:#007aff;font-size:16px;padding:6px 10px;border-radius:10px}
+.menu{position:fixed;right:14px;top:54px;z-index:9;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:6px;min-width:200px}
+.menu[hidden]{display:none}.menu button{display:block;width:100%;text-align:left;background:none;color:#1c1c1e;border:0;padding:12px 14px;font-size:16px;border-radius:10px;cursor:pointer}.menu button:hover{background:#f2f2f7}
+main.ios,main{max-width:720px;margin:0 auto;padding:8px 16px 40px}
+.lt{font-size:32px;font-weight:700;letter-spacing:-.6px;margin:18px 0 2px}.sub{color:#8e8e93;margin-bottom:16px}
+.oc,.card{background:#fff;border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ot{font-weight:600;font-size:17px}.os{color:#8e8e93;font-size:14px;margin-top:2px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.5px;margin:16px 0 14px}
+.bar{display:flex;gap:6px}.bar i{flex:1;height:6px;border-radius:3px;background:#e5e5ea}.bar i.d{background:#34c759}.bar i.c{background:#007aff}
+.barl{display:flex;gap:6px;margin-top:8px;font-size:11px;color:#aeaeb2}.barl span{flex:1;text-align:center}.barl span.c{color:#007aff;font-weight:600}
+.meta{margin-top:14px;color:#3c3c43;font-size:15px}.note{margin-top:12px;padding:12px 14px;background:#f2f2f7;border-radius:12px;font-size:15px}
+details summary{cursor:pointer;color:#007aff;margin-top:14px}.ue{padding:8px 0;border-bottom:.5px solid #e5e5ea;font-size:14px}.ue span{color:#8e8e93;margin-right:8px}
+.list{background:#fff;border-radius:16px;overflow:hidden}.row2{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:.5px solid #e5e5ea;cursor:pointer}.row2:last-child{border:0}.row2:active{background:#f2f2f7}
+.rm{flex:1;min-width:0}.rm .ot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini{display:flex;gap:3px;margin-top:8px}.mini i{flex:1;height:3px;border-radius:2px;background:#e5e5ea}.mini i.d{background:#34c759}.mini i.c{background:#007aff}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.g{background:#34c759}.dot.y{background:#ff9f0a}.dot.r{background:#ff3b30}
+.chip{font-size:13px;font-weight:600;color:#fff;border-radius:10px;padding:3px 9px;margin-right:6px}.chip.r{background:#ff3b30}.chip.y{background:#ff9f0a}.rr{display:flex;align-items:center}.chev{color:#c7c7cc;font-size:22px}
+.alert{background:#fff0ef;color:#c4271c;border-radius:14px;padding:14px 16px;margin:12px 0;font-weight:600;cursor:pointer}.alert.y{background:#fff6e5;color:#a35f00;cursor:default}
+.search{width:100%;border:0;background:#e3e3e8;border-radius:12px;padding:11px 14px;font-size:16px;margin:8px 0 14px}
+.back,.link{background:none;border:0;color:#007aff;font-size:17px;padding:8px 0;cursor:pointer}
+.btn.p,#act_go{background:#007aff;color:#fff;border:0;border-radius:14px;padding:15px 22px;font-size:17px;font-weight:600;width:100%;cursor:pointer}
+input,select,textarea{border:0;background:#f2f2f7;border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;width:100%}
+label{color:#8e8e93;font-size:13px;display:block;margin:10px 0 4px}
+.card[style*="solid"]{border:0!important;box-shadow:0 0 0 2px #007aff inset}

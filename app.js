@@ -126,7 +126,7 @@ function bindAction(o,id){ const go=$("#act_go"); if(!go)return; const T=TODAY()
    else if(st==="Ready for pickup/shipment")Object.assign(p,{stage:"Shipped",ship_date:T},o.delivery_mode==="china_pickup"?{}:{carrier:$("#a_car").value.trim(),tracking:$("#a_trk").value.trim()});
    else if(st==="Shipped")Object.assign(p,{stage:"Delivered",delivered_date:T});
    const {error}=await sb.rpc("post_update",{p_order:id,p}); if(error)return fail(error); detail(id); msg(t("saved"),1)}}
-async function detail(id){ let o; try{const r=await sb.from("orders").select("*, customers(name), order_internal(*)").eq("id",id).single();if(r.error)throw r.error;o=r.data}catch(e){return fail(e)}
+async function detailFull(id){ let o; try{const r=await sb.from("orders").select("*, customers(name), order_internal(*)").eq("id",id).single();if(r.error)throw r.error;o=r.data}catch(e){return fail(e)}
   const i=o.order_internal||{}; const [{data:ev},{data:ie}]=await Promise.all([sb.from("order_events").select("*").eq("order_id",id),sb.from("internal_events").select("*").eq("order_id",id)]);
   const all=[...(ev||[]).map(e=>({d:e.event_date,x:tz(e.text_zh,e.text_en),s:e.status,int:0})),...(ie||[]).map(e=>({d:e.event_date,x:e.text,s:"done",int:1}))].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
   const ns=nextStep(o,i); const steps=[["step_pi",i.pi_sent_date],["step_slip",i.slip_received_at],["step_fin",i.finance_confirmed_at],["step_fo",i.factory_ordered_at],["step_fc",o.eta_complete&&(i.factory_committed_at||"✓")],["step_ship",o.ship_date&&(o.tracking_no||o.ship_date)],["step_done",o.delivered_date]];
@@ -227,5 +227,52 @@ async function crmPage(){
    const L=[H,...os.map(o=>{const i=o.order_internal||{};return [o.contract_no,o.customers&&o.customers.name,o.po_no,o.stage,o.delivery_mode,o.eta_complete,o.eta_delivery,o.ship_date,o.tracking_no,i.finance_confirmed_at,i.factory_ordered_at,i.blocked_by,t(nextStep(o,i).k),dfmt(o.updated_at)]})];
    const csv="﻿"+L.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="order-progress-for-crm.csv";a.click()}}
+/* ================= iOS 风格简化版 (v3) ================= */
+const PUB=["Processing","In production","Ready","Shipped","Delivered"];
+const pubIx=st=>({"Awaiting payment":0,"Payment confirmed":0,"Order placed with factory":0,"On hold":0,"In production":1,"Ready for pickup/shipment":2,"Shipped":3,"Delivered":4,"After-sales in progress":4})[st]??0;
+const pubLbl=k=>t("p"+k);
+function bar(ix,dark){return `<div class="bar">${PUB.map((x,k)=>`<i class="${k<ix?"d":k===ix?"c":""}"></i>`).join("")}</div><div class="barl">${PUB.map((x,k)=>`<span class="${k===ix?"c":""}">${pubLbl(k)}</span>`).join("")}</div>`}
+function header(tabs){ if(me.role==="customer"||me.role==="pending")return `<header class="ios"><b>Soundbox</b><span class="sp"></span><button id="lg">${t("lang")}</button><button id="lo">${t("logout")}</button></header>`;
+  return `<header class="ios"><b>Soundbox</b><span class="sp"></span><button id="mm">⋯</button></header><div id="menu" class="menu" hidden>${tabs||""}<button id="lg">${t("lang")}</button><button id="lo">${t("logout")}</button></div>`}
+function bind(){const l=$("#lg");if(l)l.onclick=()=>setLang(lang=="zh"?"en":"zh");const o=$("#lo");if(o)o.onclick=async()=>{await sb.auth.signOut();me=null;showLogin()};
+  const mm=$("#mm");if(mm)mm.onclick=()=>{const m=$("#menu");m.hidden=!m.hidden};
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;sel=null;render()})}
+const etaText=o=>{const d=o.eta_delivery||o.eta_complete;return d?`${t("est")} ${dfmt(d)}`:t("est_tbc")};
+
+async function renderCustomer(){
+  root.innerHTML=header()+`<main class="ios"><div id="msg"></div><h1 class="lt">${t("myorders")}</h1><div class="sub">${esc(cust?cust.name:"")}</div><div id="list"></div></main>`;bind();
+  const {data:os,error}=await sb.from("orders").select("*").order("updated_at",{ascending:false}); if(error)return fail(error);
+  const {data:ev}=await sb.from("order_events").select("*").order("event_date",{ascending:false});
+  const by={};(ev||[]).forEach(e=>(by[e.order_id]=by[e.order_id]||[]).push(e));
+  $("#list").innerHTML=(os||[]).map(o=>{const ix=pubIx(o.stage);
+   return `<div class="oc"><div class="oh"><div><div class="ot">${esc(tz(o.title_zh,o.title_en))}</div><div class="os">${esc(o.po_no||"")} · ${esc(o.contract_no)}</div></div></div>
+   <div class="big">${pubLbl(ix)}</div>${bar(ix)}
+   <div class="meta">${ix<4?esc(etaText(o)):""}${o.tracking_no?` · ${esc(o.carrier||"Tracking")}: <b>${esc(o.tracking_no)}</b>`:""}</div>
+   ${(o.customer_note_en||o.customer_note_zh)?`<div class="note">${esc(tz(o.customer_note_zh,o.customer_note_en))}</div>`:""}
+   ${(by[o.id]||[]).length?`<details><summary>${t("updates")}</summary>${by[o.id].map(e=>`<div class="ue"><span>${dfmt(e.event_date)}</span> ${esc(tz(e.text_zh,e.text_en))}</div>`).join("")}</details>`:""}</div>`}).join("")||`<div class="oc">${t("nofound")}</div>`}
+
+async function overview(){ let os; try{os=await fetchOrders()}catch(e){return fail(e)} cache.os=os;
+  const {data:sk}=await sb.rpc("stuck_orders"); const SK={};(sk||[]).forEach(x=>SK[x.order_id]=x);
+  const nEsc=(sk||[]).filter(x=>x.level==="escalate").length; const q=(cache.q||"").toLowerCase();
+  const act=os.filter(o=>o.stage!=="Delivered"&&(!q||JSON.stringify([o.po_no,o.contract_no,o.title_en,o.title_zh,o.customers&&o.customers.name]).toLowerCase().includes(q)));
+  const row=o=>{const ix=pubIx(o.stage),k=SK[o.id];return `<div class="row2" data-id="${o.id}"><span class="dot ${k?(k.level==="escalate"?"r":"y"):"g"}"></span>
+   <div class="rm"><div class="ot">${esc(o.po_no||o.contract_no)} · ${esc(tz(o.title_zh,o.title_en))}</div><div class="os">${esc(o.customers&&o.customers.name)} · ${pubLbl(ix)}${o.stage==="Awaiting payment"?" · "+(lang=="zh"?"等付款":"awaiting payment"):""}</div>
+   <div class="mini">${PUB.map((x,j)=>`<i class="${j<ix?"d":j===ix?"c":""}"></i>`).join("")}</div></div>
+   <div class="rr">${k?`<span class="chip ${k.level==="escalate"?"r":"y"}">${k.days} ${t("days_unit")}</span>`:""}<span class="chev">›</span></div></div>`};
+  $("#body").innerHTML=`<h1 class="lt">${t("overview")}</h1>${nEsc?`<div class="alert" data-tab="escalate">🔴 ${nEsc} ${t("need_attn")} ›</div>`:""}
+   <input id="qs" class="search" placeholder="${t("search")}" value="${esc(cache.q||"")}"><div class="list">${act.map(row).join("")||`<div class="row2">${t("nofound")}</div>`}</div>`;
+  $("#qs").oninput=e=>{cache.q=e.target.value;const p=e.target.selectionStart;overview().then(()=>{const n=$("#qs");n.focus();n.setSelectionRange(p,p)})};
+  document.querySelectorAll(".row2[data-id]").forEach(r=>r.onclick=()=>{sel=r.dataset.id;render()});
+  document.querySelectorAll(".alert[data-tab]").forEach(b=>b.onclick=()=>{tab="escalate";sel=null;render()})}
+
+async function detail(id){ let o; try{const r=await sb.from("orders").select("*, customers(name), order_internal(*)").eq("id",id).single();if(r.error)throw r.error;o=r.data}catch(e){return fail(e)}
+  const i=o.order_internal||{}; const {data:sk}=await sb.rpc("stuck_orders"); const k=(sk||[]).find(x=>x.order_id===id); const ix=pubIx(o.stage);
+  $("#body").innerHTML=`<button class="back" id="bk">‹ ${t("back")}</button><h1 class="lt">${esc(o.po_no||o.contract_no)}</h1><div class="sub">${esc(tz(o.title_zh,o.title_en))} · ${esc(o.customers&&o.customers.name)}</div>
+   <div class="oc"><div class="big">${pubLbl(ix)}</div>${bar(ix)}<div class="meta">${esc(etaText(o))}${o.tracking_no?` · ${esc(o.carrier||"")} <b>${esc(o.tracking_no)}</b>`:""}</div></div>
+   ${k?`<div class="alert ${k.level==="escalate"?"":"y"}">${k.level==="escalate"?"🔴":"🟡"} ${t("stuck")} ${k.days} ${t("days_unit")} · ${esc(tz(k.note_zh,k.note_en))}${k.blocked_by?" · "+esc(k.blocked_by):""}</div>`:""}
+   ${actionPanel(o,i)}
+   <button class="link" id="more">${t("a_more")} ›</button>`;
+  $("#bk").onclick=()=>{sel=null;render()}; $("#more").onclick=()=>detailFull(id); bindAction(o,id)}
+
 init();
 })();

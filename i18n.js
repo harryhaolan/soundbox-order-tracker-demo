@@ -36,6 +36,7 @@ window.T = {
   settings_hint:"每天自动发三类通知：领导（汇总+升级）、同事（各自负责的订单）、客户（自己订单的进度，英文，无价格）。",
   a_paid:"✅ 已收到水单 + 财务确认到账", a_ordered:"✅ 已向工厂下单", a_commit:"✅ 工厂已回复交期，进入生产", a_prod_done:"✅ 生产完成", a_picked:"✅ 已提货", a_shipped:"✅ 已发货", a_delivered:"✅ 已送达",
   a_today:"点击后系统自动记录今天的日期", a_next:"现在只需要做这一步", a_more:"更多选项（补日期、改交期、写说明）", a_arrive:"预计到货日", a_none:"这个订单没有要做的步骤，需要时用“更多选项”",
+  p0:"处理中", p1:"生产中", p2:"已完成", p3:"已发货", p4:"已送达", est:"预计", est_tbc:"日期确认中", updates:"进度记录", need_attn:"个订单需要处理", search:"搜索",
   step_chip:"当前"
  },
  en: {
@@ -74,6 +75,7 @@ window.T = {
   settings_hint:"Three daily notifications: leaders (summary + escalations), staff (their own orders), customers (their orders' progress, English, no prices).",
   a_paid:"✅ Slip received + finance confirmed", a_ordered:"✅ Ordered from factory", a_commit:"✅ Factory confirmed the date — start production", a_prod_done:"✅ Production completed", a_picked:"✅ Picked up", a_shipped:"✅ Shipped", a_delivered:"✅ Delivered",
   a_today:"Today's date is recorded automatically", a_next:"Only this step is needed now", a_more:"More options (backfill dates, change dates, add notes)", a_arrive:"Est. arrival date", a_none:"No step needed. Use More options if required.",
+  p0:"Processing", p1:"In production", p2:"Ready", p3:"Shipped", p4:"Delivered", est:"Estimated", est_tbc:"Date to be confirmed", updates:"Updates", need_attn:"orders need attention", search:"Search",
   step_chip:"Current"
  }
 };
